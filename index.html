@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mango Delivery Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .delivered { opacity: 0.5; filter: grayscale(0.8); border-left-color: #10b981 !important; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen pb-10">
+
+    <header class="bg-orange-600 text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="flex justify-between items-center mb-3">
+            <h1 class="text-xl font-bold">🥭 Mango Deliveries</h1>
+            <span id="count" class="bg-orange-800 px-3 py-1 rounded-full text-xs font-mono"></span>
+        </div>
+        <input type="text" id="search" placeholder="Search customer or area..." 
+               class="w-full p-3 rounded-lg text-black text-sm outline-none focus:ring-2 focus:ring-yellow-400 shadow-inner">
+    </header>
+
+    <div id="container" class="p-4 space-y-4"></div>
+
+    <script>
+        // DATA UPDATED FROM LATEST SOURCE (SHEET1-3) 
+        const deliveries = [
+            { name: "Hubengage India Pvt Ltd", p1: "8390350322", p2: "9960275522", addr: "A402, Teerth Technospace, Baner", petis: "1", map: "https://share.google/cwHspDvZF6a0rsjGT" },
+            { name: "Harshavardhan Pawar", p1: "9923189189", p2: "9730669676", addr: "201, Rise Avenue by Rise Reality, Balewadi 411045", petis: "1", map: "https://maps.app.goo.gl/EuuYkjqZ69wGsgAF6" },
+            { name: "Santosh Modawe", p1: "9579349634", p2: "8237261211", addr: "S.No. 42/1, behind Shell Petrol Pump, Hinjewadi Phase I", petis: "1", map: "https://maps.app.goo.gl/APH9Qn6mVd3BBXBa9?g_stic" },
+            { name: "Kalidas Daundkar", p1: "8975020750", p2: "8975020750", addr: "A2-106, Royal Castle Society, Thergaon road", petis: "1", map: "https://maps.app.goo.gl/o1DvuZ2q9uuVo4Tc6" },
+            { name: "Shivdas Shendre", p1: "9096859998", p2: "9119505674", addr: "C1-102, Royal Castle, Jai hind nagar, Thergaon", petis: "1", map: "https://maps.app.goo.gl/Jh6SmHodLV6YPdBv7?g_st=ac" },
+            { name: "Shardul Thorat", p1: "9028519974", p2: "9028519972", addr: "1006, Tower 8, SKY-i Songbirds, Bhugaon", petis: "1", map: "https://maps.app.goo.gl/e5CBKiVcKWULEPKA" },
+            { name: "Bhagyashree Pawar", p1: "9850165614", p2: "9112829090", addr: "FlatNo 30, Vardhaman Garden Society, Katraj", petis: "1", map: "https://maps.app.goo.gl/Ee29Vw8jsxGxhfoj9" }
+        ];
+
+        const container = document.getElementById('container');
+        const searchInput = document.getElementById('search');
+        document.getElementById('count').innerText = `${deliveries.length} DROPS`;
+
+        function render(items) {
+            container.innerHTML = items.map((item) => `
+                <div class="card bg-white rounded-2xl shadow-sm border-l-8 border-orange-500 overflow-hidden transition-all">
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h2 class="text-lg font-bold text-slate-800 leading-tight">${item.name}</h2>
+                            <span class="bg-yellow-400 text-black font-black px-3 py-1 rounded-lg text-sm shadow-sm whitespace-nowrap ml-2">
+                                ${item.petis} PETI
+                            </span>
+                        </div>
+                        <p class="text-gray-500 text-xs mb-4 leading-tight">
+                            <i class="fa-solid fa-location-dot mr-1 text-red-500"></i> ${item.addr}
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <a href="${item.map}" target="_blank" class="flex items-center justify-center bg-blue-600 text-white py-3 rounded-xl font-bold shadow-md active:bg-blue-800">
+                                <i class="fa-solid fa-map-location-dot mr-2"></i> Open Map
+                            </a>
+                            <button onclick="markDone(this)" class="status-btn flex items-center justify-center border-2 border-slate-200 text-slate-600 py-3 rounded-xl font-bold active:bg-slate-100">
+                                <i class="fa-solid fa-check mr-2"></i> DELIVERED
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 gap-2 pt-3 border-t border-gray-100">
+                            <a href="tel:${item.p1}" class="flex items-center justify-between bg-indigo-50 text-indigo-700 px-4 py-3 rounded-lg font-bold text-sm border border-indigo-100">
+                                <span><i class="fa-solid fa-phone mr-2"></i> Call P1</span>
+                                <span class="font-mono underline">${item.p1}</span>
+                            </a>
+                            <a href="tel:${item.p2}" class="flex items-center justify-between bg-indigo-50 text-indigo-700 px-4 py-3 rounded-lg font-bold text-sm border border-indigo-100">
+                                <span><i class="fa-solid fa-phone-flip mr-2"></i> Call P2</span>
+                                <span class="font-mono underline">${item.p2}</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markDone(btn) {
+            const card = btn.closest('.card');
+            card.classList.toggle('delivered');
+            btn.innerHTML = card.classList.contains('delivered') 
+                ? '<i class="fa-solid fa-circle-check mr-2"></i> DONE' 
+                : '<i class="fa-solid fa-check mr-2"></i> DELIVERED';
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const filtered = deliveries.filter(d => 
+                d.name.toLowerCase().includes(val) || d.addr.toLowerCase().includes(val)
+            );
+            render(filtered);
+        });
+
+        render(deliveries);
+    </script>
+</body>
+</html>
